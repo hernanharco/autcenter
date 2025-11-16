@@ -1,0 +1,62 @@
+services:
+  # Servicio para DESARROLLO (dev)
+  dev:
+    image: nextjs-dev
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+      # 💥 CLAVE: Pasar TODAS las claves públicas requeridas para el build 💥
+      args:
+        NEXT_PUBLIC_FIREBASE_API_KEY_BUILD: ${NEXT_PUBLIC_FIREBASE_API_KEY} 
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN_BUILD: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID_BUILD: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID}
+        NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET_BUILD: ${NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET}
+        NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID_BUILD: ${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID}
+        NEXT_PUBLIC_FIREBASE_APP_ID_BUILD: ${NEXT_PUBLIC_FIREBASE_APP_ID}
+        NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID_BUILD: ${NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID}
+    container_name: nextjs_dev
+    ports:
+      - "3000:9002"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      
+    # Cargar .env.local para que Docker Compose pueda resolver TODOS los 'args' 
+    env_file:
+      - ./.env.local       
+      
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:3000
+    command: pnpm run dev
+
+  # Servicio para PRODUCCIÓN (prod)
+  prod:
+    image: nextjs-prod:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+      # 💥 CLAVE: Pasar TODAS las claves públicas requeridas para el build 💥
+      args:
+        NEXT_PUBLIC_FIREBASE_API_KEY_BUILD: ${NEXT_PUBLIC_FIREBASE_API_KEY} 
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN_BUILD: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID_BUILD: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID}
+        NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET_BUILD: ${NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET}
+        NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID_BUILD: ${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID}
+        NEXT_PUBLIC_FIREBASE_APP_ID_BUILD: ${NEXT_PUBLIC_FIREBASE_APP_ID}
+        NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID_BUILD: ${NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID}
+    container_name: nextjs_prod
+    ports:
+      - "80:3000"
+      
+    # Cargar .env.local (para las públicas) y luego .env.production (para las privadas y runtime).
+    # La variable privada FIREBASE_SERVICE_ACCOUNT_JSON no se pasa como ARG, solo se usa en el RUNTIME.
+    env_file:
+      - ./.env.local
+      - ./.env.production 
+      
+    environment:
+      - NODE_ENV=production
+      
+    restart: unless-stopped

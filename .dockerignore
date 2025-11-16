@@ -1,0 +1,24 @@
+# Excluir archivos y carpetas que no son necesarios para el build de Docker
+
+# Archivos generados
+node_modules
+.next
+.vscode
+.pnp.*
+
+# Configuraciones/Logs
+#.env*
+.DS_Store
+npm-debug.log
+yarn-error.log
+
+# Git y control de versiones
+.git
+.gitignore
+
+# Archivos específicos de la estructura de la imagen
+# Incluimos .idx, @next, .qodo, docs para asegurar que no se copian
+.idx
+@next
+.qodo
+docs
